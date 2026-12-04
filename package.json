@@ -52,6 +52,7 @@
   "workspaces": ["deploy"],
   "trustedDependencies": ["esbuild", "sharp", "workerd"],
   "overrides": {
+    "@astrojs/astro2tsx": "0.1.5",
     "fast-uri@3": ">=3.1.9 <4",
     "zod": ">=4.6.7",
     "undici@7": ">=7.30.1 <8",

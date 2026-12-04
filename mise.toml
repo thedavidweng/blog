@@ -1,3 +1,52 @@
 [tools]
 node = "lts"
 bun = "1.4.4"
+hk = "2.11.0"
+"aqua:jdx/jactionlint" = "2.6.0"
+zizmor = "1.31.1"
+
+[hooks]
+postinstall = "hk install --mise"
+
+[tasks.check]
+run = """
+bun run lint:check
+bun run format:check
+bun --bun knip --no-progress
+bun --bun astro check
+bun run check:images
+"""
+
+[tasks.test]
+run = "bun test"
+
+[tasks.build]
+run = """
+PUBLIC_SITE_URL=https://blog.blahaj.uk bun run build
+bun run test:dist
+"""
+
+[tasks.lint-workflows]
+run = """
+jactionlint --profile default .github/workflows/*.yml
+zizmor --no-online-audits .github/workflows
+"""
+
+[tasks.conventions]
+run = '''
+for f in CLAUDE.md GEMINI.md .cursorrules .windsurfrules .clinerules CONTEXT.md; do
+  if [ -e "$f" ]; then echo "forbidden agent/legacy file: $f (use AGENTS.md / GLOSSARY.md)"; exit 1; fi
+done
+bash scripts/check-comment-budget.sh 15
+files=$(find src -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.jsx' \) ! -name '*.test.*' ! -name '*.spec.*' 2>/dev/null)
+if [ -n "$files" ]; then
+  total=$(echo "$files" | xargs cat | grep -cv '^[[:space:]]*$' || true)
+  comments=$(echo "$files" | xargs cat | grep -cE '^[[:space:]]*(//|/\*|\*)' || true)
+  if [ "$total" -gt 0 ] && [ "$comments" -gt $((total * 5 / 100)) ]; then
+    echo "comment budget exceeded: $comments comment lines > 5% of $total code lines"; exit 1
+  fi
+fi
+'''
+
+[tasks.gate]
+run = ["mise run check ::: test ::: build ::: lint-workflows ::: conventions"]

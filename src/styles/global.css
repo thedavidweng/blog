@@ -263,14 +263,6 @@ svg {
   margin-bottom: 46px;
 }
 
-.eyebrow {
-  margin: 0 0 8px;
-  color: var(--subtle);
-  font-size: 0.86rem;
-  font-weight: 750;
-  text-transform: uppercase;
-}
-
 h1,
 h2,
 h3,

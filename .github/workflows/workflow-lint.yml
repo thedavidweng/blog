@@ -1,1 +1,66 @@
-bmFtZTogV29ya2Zsb3cgbGludAoKb246CiAgcHVsbF9yZXF1ZXN0OgogIHB1c2g6CiAgICBicmFuY2hlczogWyJtYWluIl0KICB3b3JrZmxvd19kaXNwYXRjaDoKCnBlcm1pc3Npb25zOiB7fQoKY29uY3VycmVuY3k6CiAgZ3JvdXA6ICR7eyBnaXRodWIud29ya2Zsb3cgfX0tJHt7IGdpdGh1Yi5ldmVudC5wdWxsX3JlcXVlc3QubnVtYmVyIHx8IGdpdGh1Yi5yZWYgfX0KICBjYW5jZWwtaW4tcHJvZ3Jlc3M6IHRydWUKCmpvYnM6CiAgd29ya2Zsb3ctbGludDoKICAgIG5hbWU6IFdvcmtmbG93IGxpbnQKICAgIG5lZWRzOiB2ZXJpZnktY2xvdWRmbGFyZQogICAgaWY6IGFsd2F5cygpCiAgICBydW5zLW9uOiB1YnVudHUtc2xpbQogICAgdGltZW91dC1taW51dGVzOiAxNQogICAgcGVybWlzc2lvbnM6CiAgICAgIGNvbnRlbnRzOiByZWFkCiAgICBzdGVwczoKICAgICAgLSBuYW1lOiBSZXF1aXJlIHN1Y2Nlc3NmdWwgQ2xvdWRmbGFyZSB2ZXJpZmljYXRpb24gb24gcHVsbCByZXF1ZXN0cwogICAgICAgIGlmOiBnaXRodWIuZXZlbnRfbmFtZSA9PSAncHVsbF9yZXF1ZXN0JwogICAgICAgIGVudjoKICAgICAgICAgIFZFUklGWV9SRVNVTFQ6ICR7eyBuZWVkcy52ZXJpZnktY2xvdWRmbGFyZS5yZXN1bHQgfX0KICAgICAgICBydW46IHRlc3QgIiRWRVJJRllfUkVTVUxUIiA9IHN1Y2Nlc3MKCiAgICAgIC0gbmFtZTogQ2hlY2tvdXQKICAgICAgICB1c2VzOiBhY3Rpb25zL2NoZWNrb3V0QDNkM2M0MmU1YWFjNWJhODA1ODI1ZGE3NjQxMGMxODEyNzNiYTkwYjEgIyB2Ny4wLjEKICAgICAgICB3aXRoOgogICAgICAgICAgcGVyc2lzdC1jcmVkZW50aWFsczogZmFsc2UKCiAgICAgIC0gbmFtZTogamFjdGlvbmxpbnQKICAgICAgICB1c2VzOiBqZHgvamFjdGlvbmxpbnRAMTM0MjQ1NzkyMWY0ODk0Yjg4Mjg4OWM1YmVhYTQyZmYzOWQ0MTdlNCAjIHYyLjcuMAogICAgICAgIHdpdGg6CiAgICAgICAgICBwcm9maWxlOiBkZWZhdWx0CgogIHZlcmlmeS1jbG91ZGZsYXJlOgogICAgbmFtZTogVmVyaWZ5IENsb3VkZmxhcmUgYnVpbGQKICAgIGlmOiBnaXRodWIuZXZlbnRfbmFtZSA9PSAncHVsbF9yZXF1ZXN0JwogICAgcnVucy1vbjogdWJ1bnR1LWxhdGVzdAogICAgdGltZW91dC1taW51dGVzOiAxNQogICAgcGVybWlzc2lvbnM6CiAgICAgIGNvbnRlbnRzOiByZWFkCiAgICBzdGVwczoKICAgICAgLSBuYW1lOiBDaGVja291dAogICAgICAgIHVzZXM6IGFjdGlvbnMvY2hlY2tvdXRAM2QzYzQyZTVhYWM1YmE4MDU4MjVkYTc2NDEwYzE4MTI3M2JhOTBiMSAjIHY3LjAuMQogICAgICAgIHdpdGg6CiAgICAgICAgICBwZXJzaXN0LWNyZWRlbnRpYWxzOiBmYWxzZQoKICAgICAgLSB1c2VzOiBhY3Rpb25zL3NldHVwLW5vZGVAOTQ5ZmViMjQxM2Q2NDU4Nzk0ZGNkMjQ5MWM0YmFiYmJjZTBjMTVjMSAjIHY3LjEuMAogICAgICAgIHdpdGg6CiAgICAgICAgICBub2RlLXZlcnNpb246IGx0cy8qCiAgICAgIC0gdXNlczogb3Zlbi1zaC9zZXR1cC1idW5AMGM1MDc3ZTUxNDE5ODY4NjE4YWVhYTVmZTgwMTljNjI0MjE4NTdkNiAjIHYyLjIuMAogICAgICAgIHdpdGg6CiAgICAgICAgICBidW4tdmVyc2lvbjogMS40LjQKICAgICAgLSBuYW1lOiBWZXJpZnkgQ2xvdWRmbGFyZSBidWlsZCBiZWZvcmUgbWVyZ2UKICAgICAgICBlbnY6CiAgICAgICAgICBQVUJMSUNfU0lURV9VUkw6IGh0dHBzOi8vYmxvZy5ibGFoYWoudWsKICAgICAgICBydW46IHwKICAgICAgICAgIGJ1biBpbnN0YWxsIC0tZnJvemVuLWxvY2tmaWxlCiAgICAgICAgICBidW4gcnVuIGJ1aWxkCiAgICAgICAgICBidW4gcnVuIC0tY3dkIGRlcGxveSBjZiBkZXBsb3kgLS1kcnktcnVuCg==
+name: Workflow lint
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workflow-lint:
+    name: Workflow lint
+    needs: verify-cloudflare
+    if: always()
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Require successful Cloudflare verification on pull requests
+        if: github.event_name == 'pull_request'
+        env:
+          VERIFY_RESULT: ${{ needs.verify-cloudflare.result }}
+        run: test "$VERIFY_RESULT" = success
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: jactionlint
+        uses: jdx/jactionlint@1342457921f4894b882889c5beaa42ff39d417e4 # v2.7.0
+        with:
+          profile: default
+
+  verify-cloudflare:
+    name: Verify Cloudflare build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - name: Verify Cloudflare build before merge
+        env:
+          PUBLIC_SITE_URL: https://blog.blahaj.uk
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+          bun run --cwd deploy cf deploy --dry-run

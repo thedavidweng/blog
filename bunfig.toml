@@ -7,6 +7,19 @@ coveragePathIgnorePatterns = ["tests/**"]
 # 10080 minutes (7 days), expressed in seconds
 minimumReleaseAge = 604800
 minimumReleaseAgeExcludes = [
+  "@cloudflare/workers-types@5.20261207.1",
+  "@cloudflare/config@1.0.0",
+  "@cloudflare/runtime-types@1.0.0",
+  "@cloudflare/build-output-utils@1.0.0",
+  "miniflare@5.20261207.0",
+  "workerd@1.20261207.1",
+  "@cloudflare/workerd-darwin-64@1.20261207.1",
+  "@cloudflare/workerd-darwin-arm64@1.20261207.1",
+  "@cloudflare/workerd-linux-64@1.20261207.1",
+  "@cloudflare/workerd-linux-arm64@1.20261207.1",
+  "@cloudflare/workerd-windows-64@1.20261207.1",
+  "cf@1.0.0",
+  "@cloudflare/vite-plugin@2.0.0",
   "@cloudflare/build-output-utils@0.9.5",
   "@cloudflare/config@0.28.1",
   "@cloudflare/runtime-types@0.1.16",

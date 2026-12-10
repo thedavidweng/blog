@@ -15,7 +15,11 @@ updates:
 
     # Keep GitHub Actions up to date (if you ever add any)
     groups:
+      cloudflare-toolchain:
+        patterns: ["cf", "@cloudflare/vite-plugin"]
+        update-types: ["minor", "patch"]
       non-major:
+        exclude-patterns: ["cf", "@cloudflare/vite-plugin"]
         update-types:
           - "minor"
           - "patch"

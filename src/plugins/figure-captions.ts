@@ -1,5 +1,36 @@
 import { defineHastPlugin } from 'satteri';
 
+interface HastText {
+  type: 'text';
+  value: string;
+}
+
+interface HastElement {
+  type: 'element';
+  tagName: string;
+  properties?: Record<string, unknown> | undefined;
+  children: HastNode[];
+}
+
+type HastNode = HastText | HastElement | { type: string };
+
+const VISIBLE_CHAR_RE = /[^\s\u200B-\u200D\uFEFF]/;
+
+// Copy only property values Sätteri's op-stream can encode
+// (string / number / boolean / array-of-string). Non-encodable values
+// (e.g. objects, null) would throw "cannot encode replacement content".
+function sanitizeEncodableProps(properties: Record<string, unknown>): Record<string, unknown> {
+  const sanitized: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(properties)) {
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+      sanitized[key] = value;
+    } else if (Array.isArray(value) && value.every((v) => typeof v === 'string')) {
+      sanitized[key] = value;
+    }
+  }
+  return sanitized;
+}
+
 /**
  * Paragraphs that contain only image(s) (optional soft breaks / whitespace between)
  * become one figure per image; non-empty alt → figcaption (bottom-right in CSS).
@@ -9,42 +40,32 @@ export const figureCaptionsPlugin = defineHastPlugin({
   element: {
     filter: ['p'],
     visit(node, ctx) {
-      const substantive = node.children.filter((c: any) => !isSkippableBetweenImages(c));
+      const children = (node as unknown as HastElement).children as HastNode[];
+      const substantive = children.filter((c) => !isSkippableBetweenImages(c));
       if (substantive.length === 0) return;
-      if (!substantive.every((c: any) => c.type === 'element' && c.tagName === 'img')) return;
+      if (!substantive.every((c) => c.type === 'element' && (c as HastElement).tagName === 'img'))
+        return;
 
-      const figures = substantive.map((child: any) => buildFigure(child));
+      const figures = substantive.map((child) => buildFigure(child as HastElement));
 
       // replaceNode on HAST accepts a single node, not an array — replace the
       // paragraph with the first figure and insert the rest after it.
-      ctx.replaceNode(node, figures[0]);
+      ctx.replaceNode(node, figures[0] as never);
       let after = node;
       for (let i = 1; i < figures.length; i++) {
-        ctx.insertAfter(after, figures[i]);
-        after = figures[i];
+        ctx.insertAfter(after as never, figures[i] as never);
+        after = figures[i] as never;
       }
     },
   },
 });
 
-function buildFigure(img: any): any {
+function buildFigure(img: HastElement): HastElement {
   const alt = String(img.properties?.alt ?? '').trim();
 
-  // Copy only property values Sätteri's op-stream can encode
-  // (string / number / boolean / array-of-string). Non-encodable values
-  // (e.g. objects, null) would throw "cannot encode replacement content".
-  const imgProps: Record<string, unknown> = {};
-  if (img.properties) {
-    for (const [key, value] of Object.entries(img.properties)) {
-      if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-        imgProps[key] = value;
-      } else if (Array.isArray(value) && value.every((v) => typeof v === 'string')) {
-        imgProps[key] = value;
-      }
-    }
-  }
+  const imgProps = sanitizeEncodableProps(img.properties ?? {});
 
-  const figureChildren: any[] = [
+  const figureChildren: HastNode[] = [
     {
       type: 'element',
       tagName: 'img',
@@ -70,12 +91,12 @@ function buildFigure(img: any): any {
 }
 
 /** Soft breaks, line ends, and invisible unicode often appear between stacked Markdown images. */
-function isSkippableBetweenImages(node: any): boolean {
+function isSkippableBetweenImages(node: HastNode): boolean {
   if (node.type === 'text') {
-    return !/[^\s\u200B-\u200D\uFEFF]/.test(node.value);
+    return !VISIBLE_CHAR_RE.test((node as HastText).value);
   }
   if (node.type === 'element') {
-    const t = node.tagName;
+    const t = (node as HastElement).tagName;
     return t === 'br' || t === 'wbr';
   }
   return false;

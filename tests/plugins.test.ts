@@ -1,6 +1,11 @@
 import { markdownToHtml } from 'satteri';
+import sharp from 'sharp';
 import { figureCaptionsPlugin } from '../src/plugins/figure-captions';
-import { lazyImagesPlugin, type ImageProbe } from '../src/plugins/lazy-images';
+import {
+  clearImageProbeCache,
+  lazyImagesPlugin,
+  type ImageProbe,
+} from '../src/plugins/lazy-images';
 import { readingTimePlugin } from '../src/plugins/reading-time';
 import { assert, test } from './harness';
 
@@ -115,6 +120,105 @@ test('lazy-images: a throwing probe does not break the pipeline', async () => {
   });
   assert(html.includes('<img'), 'image should still render');
   assert(!html.includes('width='), 'no dimensions on probe failure');
+});
+
+const countMetadataCalls = () => {
+  const proto = Object.getPrototypeOf(sharp('/dev/null')) as {
+    metadata: (...args: never[]) => unknown;
+  };
+  const original = proto.metadata;
+  let calls = 0;
+  proto.metadata = function (this: unknown, ...args: never[]) {
+    calls++;
+    return original.apply(this, args);
+  } as typeof original;
+  return {
+    get calls() {
+      return calls;
+    },
+    restore() {
+      proto.metadata = original;
+    },
+  };
+};
+
+test('lazy-images: repeated probes of the same file share one cached probe', async () => {
+  clearImageProbeCache();
+  const counter = countMetadataCalls();
+  try {
+    await markdownToHtml('![icon](/android-chrome-512x512.png)', {
+      hastPlugins: [() => lazyImagesPlugin()],
+    });
+    const afterFirst = counter.calls;
+    assert(afterFirst === 1, `first probe should read metadata once, got ${afterFirst}`);
+    const { html } = await markdownToHtml('![icon](/android-chrome-512x512.png)', {
+      hastPlugins: [() => lazyImagesPlugin()],
+    });
+    assert(counter.calls === afterFirst, 'cached hit should not re-read metadata');
+    assert(html.includes('width="512"'), 'cached probe should still set dimensions');
+    clearImageProbeCache();
+    await markdownToHtml('![icon](/android-chrome-512x512.png)', {
+      hastPlugins: [() => lazyImagesPlugin()],
+    });
+    assert(counter.calls === afterFirst + 1, 'clearing the cache should re-probe');
+  } finally {
+    counter.restore();
+    clearImageProbeCache();
+  }
+});
+
+test('lazy-images: missing-file probes are cached too', async () => {
+  clearImageProbeCache();
+  const counter = countMetadataCalls();
+  try {
+    for (let i = 0; i < 2; i++) {
+      const { html } = await markdownToHtml('![gone](/definitely-not-here.png)', {
+        hastPlugins: [() => lazyImagesPlugin()],
+      });
+      assert(!html.includes('width='), 'missing file should get no dimensions');
+    }
+    assert(counter.calls <= 1, `missing-file miss should be cached, got ${counter.calls} probes`);
+  } finally {
+    counter.restore();
+    clearImageProbeCache();
+  }
+});
+
+test('figure-captions: non-encodable properties are stripped from the figure image', () => {
+  const replaced: Array<{ children: Array<{ properties: Record<string, unknown> }> }> = [];
+  const visit = (
+    figureCaptionsPlugin as unknown as {
+      element: {
+        visit: (
+          node: unknown,
+          ctx: { replaceNode(n: unknown, nn: never): void; insertAfter(): void },
+        ) => void;
+      };
+    }
+  ).element.visit;
+  const imgNode = {
+    type: 'element',
+    tagName: 'img',
+    properties: {
+      src: '/img.png',
+      alt: 'cap',
+      width: 640,
+      nested: { a: 1 },
+      nothing: null,
+    },
+    children: [],
+  };
+  const pNode = { type: 'element', tagName: 'p', properties: {}, children: [imgNode] };
+  visit(pNode, {
+    replaceNode: (_n: unknown, nn: never) => replaced.push(nn),
+    insertAfter: () => {},
+  });
+  assert(replaced.length === 1, 'paragraph should be replaced by one figure');
+  const props = replaced[0].children[0].properties;
+  assert(props.width === 640, 'encodable number property should survive');
+  assert(props.src === '/img.png', 'encodable string property should survive');
+  assert(!('nested' in props), 'object property should be stripped');
+  assert(!('nothing' in props), 'null property should be stripped');
 });
 
 test('lazy-images + figure-captions: production order composes', async () => {

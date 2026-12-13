@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -144,6 +144,27 @@ test('convertBatch handles mixed inputs with bounded concurrency', async () => {
     assert(existsSync(validB), 'second original must remain with keepOriginals');
     assert(existsSync(invalid), 'invalid original must remain after failure');
   } finally {
+    rmSync(inputDir, { recursive: true, force: true });
+  }
+});
+
+test('image format scan follows symlinked directories', () => {
+  const inputDir = mkdtempSync(join(tmpdir(), 'blog-image-scan-'));
+  const linkName = `__image-format-test-${randomUUID()}`;
+  const linkPath = join('public', linkName);
+
+  try {
+    writeFileSync(join(inputDir, 'unoptimized.png'), 'not an image');
+    symlinkSync(inputDir, linkPath, 'dir');
+
+    const scan = spawnSync(process.execPath, ['scripts/check-image-formats.js']);
+    assert(scan.status === 1, 'symlinked unoptimized images must fail the scan');
+    assert(
+      scan.stderr.includes(`${linkName}/unoptimized.png`),
+      'scan output must report the symlinked image path',
+    );
+  } finally {
+    rmSync(linkPath, { recursive: true, force: true });
     rmSync(inputDir, { recursive: true, force: true });
   }
 });

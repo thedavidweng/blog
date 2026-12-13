@@ -28,7 +28,10 @@ function scanDirectory(dir, violations) {
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);
 
-    if (entry.isDirectory()) {
+    const isDirectory =
+      entry.isDirectory() || (entry.isSymbolicLink() && fs.statSync(fullPath).isDirectory());
+
+    if (isDirectory) {
       scanDirectory(fullPath, violations);
     } else {
       const ext = path.extname(entry.name).toLowerCase();

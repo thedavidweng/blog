@@ -122,10 +122,10 @@ a.rlc-container:focus-visible {
 
   .post-card:hover,
   .tag-pill:hover {
-    transform: none;
+    transform: none !important;
   }
 
   .icon-button:active {
-    transform: none;
+    transform: none !important;
   }
 }

@@ -41,8 +41,12 @@ function parseArgs(args) {
     if (arg === '--keep') {
       keepOriginals = true;
     } else if (arg === '--concurrency') {
+      const value = args[index + 1];
+      if (value === undefined || value.startsWith('--')) {
+        throw new Error('Missing value for --concurrency.');
+      }
       index += 1;
-      concurrency = Number(args[index]);
+      concurrency = Number(value);
     } else if (arg.startsWith('--concurrency=')) {
       concurrency = Number(arg.slice('--concurrency='.length));
     } else {

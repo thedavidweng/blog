@@ -46,6 +46,22 @@ test('image conversion keeps or removes originals as requested', async () => {
     const failed = spawnSync(process.execPath, ['scripts/convert-to-avif.mjs', invalid, slug]);
     assert(failed.status === 1, 'invalid input must fail');
     assert(existsSync(invalid), 'original must remain after a failed conversion');
+
+    const optionInput = join(inputDir, 'option-input.png');
+    await sharp({ create: { width: 4, height: 4, channels: 3, background: '#abcdef' } })
+      .png()
+      .toFile(optionInput);
+    const missingConcurrencyValue = spawnSync(process.execPath, [
+      'scripts/convert-to-avif.mjs',
+      optionInput,
+      slug,
+      '--concurrency',
+      '--keep',
+      '--concurrency',
+      '2',
+    ]);
+    assert(missingConcurrencyValue.status === 1, 'missing concurrency value must fail');
+    assert(existsSync(optionInput), 'invalid options must not delete original files');
   } finally {
     rmSync(inputDir, { recursive: true, force: true });
     rmSync(outputDir, { recursive: true, force: true });

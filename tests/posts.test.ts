@@ -2,6 +2,7 @@ import {
   collectTags,
   getPostLocale,
   getPostSlug,
+  indexPostsByTag,
   pairPostsBySlug,
   parsePostId,
   publishedPosts,
@@ -41,8 +42,15 @@ test('parsePostId: splits locale and filename slug', () => {
   assert(parsePostId('zh/hello-world.mdx').locale === 'zh', 'mdx should parse too');
 });
 
+test('parsePostId: handles .md, .mdx and missing extensions identically', () => {
+  assert(parsePostId('en/plain.md').filenameSlug === 'plain', '.md strips');
+  assert(parsePostId('en/plain.mdx').filenameSlug === 'plain', '.mdx strips');
+  assert(parsePostId('en/plain').filenameSlug === 'plain', 'no extension still parses');
+  assert(parsePostId('en/double.md.md').filenameSlug === 'double.md', 'only the suffix strips');
+});
+
 test('parsePostId: rejects ids without a valid locale prefix', () => {
-  for (const bad of ['fr/post.md', 'post.md', 'en/nested/post.md', 'en/.md']) {
+  for (const bad of ['fr/post.md', 'post.md', 'en/nested/post.md', 'en/.md', 'en/', 'en//x.md']) {
     let threw = false;
     try {
       parsePostId(bad);
@@ -126,4 +134,23 @@ test('collectTags: unique sorted tags across posts', () => {
     post('en/b.md', { tags: ['Animation', 'Tools'] }),
   ]);
   assert(JSON.stringify(tags) === JSON.stringify(['Animation', 'Finance', 'Tools']), `got ${tags}`);
+});
+
+test('indexPostsByTag: maps each tag to every post carrying it', () => {
+  const a = post('en/a.md', { tags: ['Tools', 'Finance'] });
+  const b = post('en/b.md', { tags: ['Tools'] });
+  const c = post('zh/c.md', { tags: ['Finance'] });
+  const untagged = post('en/d.md', { tags: [] });
+
+  const index = indexPostsByTag([a, b, c, untagged]);
+  assert(index.size === 2, `expected 2 tags, got ${index.size}`);
+  assert(
+    JSON.stringify(index.get('Tools')) === JSON.stringify([a, b]),
+    'Tools should list both posts in order',
+  );
+  assert(
+    JSON.stringify(index.get('Finance')) === JSON.stringify([a, c]),
+    'Finance should list both posts in order',
+  );
+  assert(index.get('Missing') === undefined, 'unknown tags stay absent');
 });

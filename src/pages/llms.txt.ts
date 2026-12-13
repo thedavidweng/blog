@@ -1,8 +1,12 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
-import { absoluteUrl } from '../site.config';
+import { absoluteUrl, siteConfig } from '../site.config';
 import { getPostLocale, getPostSlug } from '../lib/posts';
+import { getPublishedPosts } from '../lib/content';
 import { postUrl } from '../lib/locale';
+
+const profileLinks = siteConfig.social
+  .filter(({ icon }) => icon !== 'home')
+  .map(({ label, href }) => `- [${label}](${href})`);
 
 function renderLlmsText(totalPosts: number, recentPosts: string) {
   return [
@@ -20,10 +24,7 @@ function renderLlmsText(totalPosts: number, recentPosts: string) {
     `- [Posts](${absoluteUrl('/posts/')})`,
     `- [Tags](${absoluteUrl('/tags/')})`,
     `- [About](${absoluteUrl('/about/')})`,
-    `- [GitHub](https://github.com/thedavidweng)`,
-    `- [X / Twitter](https://x.com/thedavidweng)`,
-    `- [LinkedIn](https://www.linkedin.com/in/thedavidweng/)`,
-    `- [Portfolio](https://davidweng.eu.org/)`,
+    ...profileLinks,
     '',
     '## Projects',
     '',
@@ -46,12 +47,7 @@ function renderLlmsText(totalPosts: number, recentPosts: string) {
 
 // Generated from the content collection so stats and links never go stale; see ADR-0006.
 export const GET: APIRoute = async () => {
-  const allPosts = await getCollection('posts');
-  const published = allPosts
-    .filter((post) => !post.data.draft)
-    .toSorted(
-      (a, b) => new Date(b.data.publishedDate).getTime() - new Date(a.data.publishedDate).getTime(),
-    );
+  const published = await getPublishedPosts();
 
   const recentPosts = published
     .slice(0, 8)

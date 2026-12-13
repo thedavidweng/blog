@@ -2,157 +2,124 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
+import { convertBatch, discoverInputFiles, formatBytes } from './lib/avif-converter.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Repository-standard AVIF parameters; rationale in docs/image-workflow.md.
-const AVIF_CONFIG = {
-  quality: 65,
-  effort: 6,
-  chromaSubsampling: '4:2:0',
-};
-
-const SUPPORTED_INPUT_FORMATS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.tiff'];
-
-function sanitizeFilename(name) {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-}
-
-function formatBytes(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
-}
-
 function printUsage() {
   console.log(`
-Usage: bun scripts/convert-to-avif.mjs <input-path> <slug> [--keep]
+Usage: bun scripts/convert-to-avif.mjs <input-path> <slug> [--keep] [--concurrency <n>]
 
-  <input-path>   Path to an image file or a directory containing images
-  <slug>         Article slug (e.g., "hello-astro")
-  --keep         Keep original files after conversion (default: delete)
+  <input-path>       Path to an image file or a directory containing images
+  <slug>             Article slug (e.g., "hello-astro")
+  --keep             Keep original files after conversion (default: delete)
+  --concurrency <n>  Maximum number of images converted at once
 
 Examples:
   bun scripts/convert-to-avif.mjs ./screenshots/ hello-astro
   bun scripts/convert-to-avif.mjs ./my-screenshot.png hello-astro
-  bun scripts/convert-to-avif.mjs ./screenshots/ hello-astro --keep
+  bun scripts/convert-to-avif.mjs ./screenshots/ hello-astro --keep --concurrency 4
 `);
 }
 
-function getFilesToConvert(inputPath, inputStat) {
-  let filesToConvert = [];
-
-  if (inputStat.isDirectory()) {
-    const entries = fs.readdirSync(inputPath);
-    filesToConvert = entries
-      .map((f) => path.join(inputPath, f))
-      .filter((f) => {
-        const ext = path.extname(f).toLowerCase();
-        return SUPPORTED_INPUT_FORMATS.includes(ext);
-      });
-    if (filesToConvert.length === 0) {
-      console.error(`❌ No supported image files found in ${inputPath}`);
-      console.error(`   Supported formats: ${SUPPORTED_INPUT_FORMATS.join(', ')}`);
-      process.exit(1);
-    }
-  } else if (inputStat.isFile()) {
-    const ext = path.extname(inputPath).toLowerCase();
-    if (!SUPPORTED_INPUT_FORMATS.includes(ext)) {
-      console.error(`❌ Unsupported file format: ${ext}`);
-      console.error(`   Supported formats: ${SUPPORTED_INPUT_FORMATS.join(', ')}`);
-      process.exit(1);
-    }
-    filesToConvert = [inputPath];
-  } else {
-    console.error(`❌ Input path is neither a file nor a directory: ${inputPath}`);
-    process.exit(1);
+function printError(error) {
+  const lines = error.message.split('\n');
+  console.error(`❌ ${lines[0]}`);
+  for (const line of lines.slice(1)) {
+    console.error(`   ${line}`);
   }
-
-  return filesToConvert;
 }
 
-async function convertFiles(filesToConvert, outputDir, slug, keepOriginals) {
-  let successCount = 0;
-  let failCount = 0;
+function parseArgs(args) {
+  const positional = [];
+  let keepOriginals = false;
+  let concurrency;
 
-  for (const filePath of filesToConvert) {
-    const basename = path.basename(filePath, path.extname(filePath));
-    const safeName = sanitizeFilename(basename);
-    const outputName = `${slug}-${safeName}.avif`;
-    const outputPath = path.join(outputDir, outputName);
-
-    const inputRelative = path.relative(process.cwd(), filePath);
-    const outputRelative = path.relative(process.cwd(), outputPath);
-
-    if (fs.existsSync(outputPath)) {
-      console.log(`⚠️  Overwriting existing file: ${outputRelative}`);
-    }
-
-    console.log(`🔄 ${inputRelative} → ${outputRelative}`);
-
-    try {
-      await sharp(filePath).autoOrient().avif(AVIF_CONFIG).toFile(outputPath);
-      const inputSize = fs.statSync(filePath).size;
-      const outputSize = fs.statSync(outputPath).size;
-      const ratio = ((1 - outputSize / inputSize) * 100).toFixed(1);
-      console.log(`   ✅ ${formatBytes(outputSize)} (${ratio}% smaller)`);
-      successCount++;
-
-      if (!keepOriginals) {
-        fs.unlinkSync(filePath);
-      }
-    } catch (error) {
-      console.error(`   ❌ ${error.message}`);
-      failCount++;
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+    if (arg === '--keep') {
+      keepOriginals = true;
+    } else if (arg === '--concurrency') {
+      index += 1;
+      concurrency = Number(args[index]);
+    } else if (arg.startsWith('--concurrency=')) {
+      concurrency = Number(arg.slice('--concurrency='.length));
+    } else {
+      positional.push(arg);
     }
   }
-  return { successCount, failCount };
+
+  if (concurrency !== undefined && (!Number.isInteger(concurrency) || concurrency < 1)) {
+    throw new Error('Concurrency must be a positive integer.');
+  }
+
+  return { positional, keepOriginals, concurrency };
+}
+
+function printResult(result) {
+  const inputRelative = path.relative(process.cwd(), result.inputPath);
+  const outputRelative = path.relative(process.cwd(), result.outputPath);
+
+  if (result.overwritten) {
+    console.log(`⚠️  Overwriting existing file: ${outputRelative}`);
+  }
+
+  console.log(`🔄 ${inputRelative} → ${outputRelative}`);
+
+  if (result.success) {
+    console.log(
+      `   ✅ ${formatBytes(result.outputSize)} (${result.reductionRatio.toFixed(1)}% smaller)`,
+    );
+  } else {
+    console.error(`   ❌ ${result.error.message}`);
+  }
 }
 
 async function main() {
   const args = process.argv.slice(2);
-  if (args.length < 2) {
+  let parsed;
+  try {
+    parsed = parseArgs(args);
+  } catch (error) {
+    printError(error);
+    process.exit(1);
+  }
+
+  const { positional, keepOriginals, concurrency } = parsed;
+  if (positional.length < 2) {
     printUsage();
     process.exit(1);
   }
 
-  const inputPath = path.resolve(args[0]);
-  const slug = args[1];
-  const keepOriginals = args.includes('--keep');
+  const inputPath = path.resolve(positional[0]);
+  const slug = positional[1];
 
   if (!slug || slug.includes('/') || slug.includes('\\')) {
     console.error('❌ Invalid slug. Use a simple kebab-case string like "hello-astro".');
     process.exit(1);
   }
 
-  let inputStat;
+  let filesToConvert;
   try {
-    inputStat = fs.statSync(inputPath);
-  } catch (err) {
-    console.error(`❌ Cannot access input path: ${inputPath}`);
-    console.error(`   ${err.message}`);
+    filesToConvert = discoverInputFiles(inputPath);
+  } catch (error) {
+    printError(error);
     process.exit(1);
   }
 
-  const filesToConvert = getFilesToConvert(inputPath, inputStat);
   const outputDir = path.join(__dirname, '..', 'public', 'posts', slug);
-  if (!fs.existsSync(outputDir)) {
+  const outputDirExisted = fs.existsSync(outputDir);
+  if (!outputDirExisted) {
     fs.mkdirSync(outputDir, { recursive: true });
     console.log(`📁 Created ${path.relative(process.cwd(), outputDir)}`);
   }
 
-  const { successCount, failCount } = await convertFiles(
-    filesToConvert,
-    outputDir,
-    slug,
+  const { successCount, failCount } = await convertBatch(filesToConvert, outputDir, slug, {
     keepOriginals,
-  );
+    concurrency,
+    onResult: printResult,
+  });
 
   console.log(`\n🎉 Done: ${successCount} converted, ${failCount} failed.`);
   console.log(`   Output: public/posts/${slug}/`);
@@ -166,7 +133,7 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
+main().catch((error) => {
+  console.error(error);
   process.exit(1);
 });

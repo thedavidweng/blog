@@ -22,18 +22,16 @@ function isWhitelisted(filePath) {
   return WHITELIST.some((pattern) => relativePath.includes(pattern));
 }
 
-function scanDirectory(dir) {
-  let violations = [];
-  const files = fs.readdirSync(dir);
+function scanDirectory(dir, violations) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
 
-  for (const file of files) {
-    const fullPath = path.join(dir, file);
-    const stat = fs.statSync(fullPath);
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
 
-    if (stat.isDirectory()) {
-      violations = violations.concat(scanDirectory(fullPath));
+    if (entry.isDirectory()) {
+      scanDirectory(fullPath, violations);
     } else {
-      const ext = path.extname(file).toLowerCase();
+      const ext = path.extname(entry.name).toLowerCase();
 
       if (BANNED_EXTENSIONS.has(ext)) {
         if (!isWhitelisted(fullPath)) {
@@ -42,12 +40,11 @@ function scanDirectory(dir) {
       }
     }
   }
-
-  return violations;
 }
 
 console.log('🔍 Scanning public directory for unoptimized image formats...');
-const violations = scanDirectory(PUBLIC_DIR);
+const violations = [];
+scanDirectory(PUBLIC_DIR, violations);
 
 if (violations.length > 0) {
   console.error('\n❌ ERROR: Found images that are not in .avif format or SVG!');

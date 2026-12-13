@@ -1,9 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import sharp from 'sharp';
+import {
+  convertBatch,
+  discoverInputFiles,
+  formatBytes,
+  sanitizeFilename,
+} from '../scripts/lib/avif-converter.mjs';
 import { assert, test } from './harness';
 
 test('image conversion keeps or removes originals as requested', async () => {
@@ -43,5 +49,85 @@ test('image conversion keeps or removes originals as requested', async () => {
   } finally {
     rmSync(inputDir, { recursive: true, force: true });
     rmSync(outputDir, { recursive: true, force: true });
+  }
+});
+
+test('avif converter helpers sanitize names and format bytes', () => {
+  assert(
+    sanitizeFilename('A Sample_Image final.PNG') === 'a-sample-image-final-png',
+    'sanitizeFilename must normalize mixed-case separators',
+  );
+  assert(
+    sanitizeFilename('---already---kebab---') === 'already-kebab',
+    'sanitizeFilename must collapse edge dashes',
+  );
+  assert(formatBytes(512) === '512 B', 'bytes must use B units');
+  assert(formatBytes(1536) === '1.5 KiB', 'kilobytes must use KiB units');
+  assert(formatBytes(2 * 1024 * 1024) === '2.0 MiB', 'megabytes must use MiB units');
+});
+
+test('discoverInputFiles accepts files and filters directories', async () => {
+  const inputDir = mkdtempSync(join(tmpdir(), 'blog-avif-discovery-'));
+  const image = join(inputDir, 'b-image.png');
+  const otherImage = join(inputDir, 'a-image.jpg');
+
+  try {
+    await sharp({ create: { width: 2, height: 2, channels: 3, background: '#abcdef' } })
+      .png()
+      .toFile(image);
+    writeFileSync(otherImage, 'not inspected during discovery');
+    writeFileSync(join(inputDir, 'notes.txt'), 'not an image');
+
+    assert(discoverInputFiles(image).length === 1, 'single file input must produce one file');
+    const discovered = discoverInputFiles(inputDir);
+    assert(discovered.length === 2, 'directory discovery must filter unsupported files');
+    assert(discovered[0] === otherImage, 'directory discovery must sort results');
+    assert(discovered[1] === image, 'directory discovery must keep input paths');
+  } finally {
+    rmSync(inputDir, { recursive: true, force: true });
+  }
+});
+
+test('convertBatch handles mixed inputs with bounded concurrency', async () => {
+  const inputDir = mkdtempSync(join(tmpdir(), 'blog-avif-batch-'));
+  const outputDir = join(inputDir, 'out');
+  mkdirSync(outputDir, { recursive: true });
+  const validA = join(inputDir, 'First Image.png');
+  const validB = join(inputDir, 'second.webp');
+  const invalid = join(inputDir, 'broken.png');
+
+  try {
+    await sharp({ create: { width: 4, height: 4, channels: 3, background: '#123456' } })
+      .png()
+      .toFile(validA);
+    await sharp({ create: { width: 4, height: 4, channels: 3, background: '#654321' } })
+      .webp()
+      .toFile(validB);
+    writeFileSync(invalid, 'not an image');
+
+    const batch = await convertBatch([validA, invalid, validB], outputDir, 'unit-slug', {
+      keepOriginals: true,
+      concurrency: 4,
+    });
+
+    assert(batch.successCount === 2, 'batch must count successful conversions');
+    assert(batch.failCount === 1, 'batch must count failed conversions');
+    assert(batch.results.length === 3, 'batch must return every input result');
+    assert(batch.results[0].inputPath === validA, 'first result must preserve input order');
+    assert(batch.results[1].inputPath === invalid, 'second result must preserve input order');
+    assert(batch.results[2].inputPath === validB, 'third result must preserve input order');
+    assert(batch.results[0].success === true, 'first input must convert');
+    assert(batch.results[1].success === false, 'invalid input must fail');
+    assert(batch.results[2].success === true, 'third input must convert');
+    assert(
+      existsSync(join(outputDir, 'unit-slug-first-image.avif')),
+      'first AVIF output must exist',
+    );
+    assert(existsSync(join(outputDir, 'unit-slug-second.avif')), 'second AVIF output must exist');
+    assert(existsSync(validA), 'first original must remain with keepOriginals');
+    assert(existsSync(validB), 'second original must remain with keepOriginals');
+    assert(existsSync(invalid), 'invalid original must remain after failure');
+  } finally {
+    rmSync(inputDir, { recursive: true, force: true });
   }
 });

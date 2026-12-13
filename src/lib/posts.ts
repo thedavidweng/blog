@@ -87,7 +87,7 @@ export function collectTags(posts: PostEntry[]) {
 export function indexPostsByTag(posts: PostEntry[]): Map<string, PostEntry[]> {
   const index = new Map<string, PostEntry[]>();
   for (const post of posts) {
-    for (const tag of post.data.tags) {
+    for (const tag of new Set(post.data.tags)) {
       const list = index.get(tag);
       if (list) {
         list.push(post);

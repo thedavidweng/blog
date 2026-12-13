@@ -154,3 +154,9 @@ test('indexPostsByTag: maps each tag to every post carrying it', () => {
   );
   assert(index.get('Missing') === undefined, 'unknown tags stay absent');
 });
+
+test('indexPostsByTag: a duplicated tag on one post indexes the post once', () => {
+  const a = post('en/a.md', { tags: ['Tools', 'Tools'] });
+  const index = indexPostsByTag([a]);
+  assert(index.get('Tools')?.length === 1, 'the post should appear once per tag');
+});

@@ -1,6 +1,7 @@
 import { OGImageRoute } from 'astro-og-canvas';
-import { getOgPages } from '../../lib/static-paths';
+
 import { ogImageOptions } from '../../lib/og';
+import { getOgPages } from '../../lib/static-paths';
 
 const pages = await getOgPages('en');
 

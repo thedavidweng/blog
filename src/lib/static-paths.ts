@@ -1,9 +1,10 @@
 import type { CollectionEntry } from 'astro:content';
-import { assertTranslatedPostPairs, getTags } from './content';
-import { getPostSlug } from './posts';
-import { alternateLocale, postUrl, type Locale } from './locale';
-import { SITE_OG_SLUG } from './og';
+
 import { siteConfig } from '../site.config';
+import { assertTranslatedPostPairs, getTags } from './content';
+import { alternateLocale, type Locale, postUrl } from './locale';
+import { SITE_OG_SLUG } from './og';
+import { getPostSlug } from './posts';
 
 export async function getPostStaticPaths(locale: Locale) {
   const pairs = await assertTranslatedPostPairs();

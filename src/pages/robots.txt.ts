@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+
 import { absoluteUrl } from '../site.config';
 
 // Per-bot policy: see ADR-0006 (signals) and ADR-0011 (table-driven rendering).

@@ -1,12 +1,13 @@
 import { getCollection } from 'astro:content';
+
 import type { Locale } from './locale';
 import {
   collectTags,
   indexPostsByTag,
   pairPostsBySlug,
+  type PostEntry,
   publishedPosts,
   translatedPairs,
-  type PostEntry,
   type TranslatedPostPair,
 } from './posts';
 

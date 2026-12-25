@@ -1,13 +1,13 @@
 import {
   alternateLocale,
   delocalizePath,
-  locales,
-  isLocale,
   getLocaleBase,
+  isLocale,
+  locales,
   localizedPath,
+  ogImagePath,
   postUrl,
   tagUrl,
-  ogImagePath,
 } from '../src/lib/locale';
 import { assert, test } from './harness';
 

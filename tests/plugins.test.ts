@@ -1,10 +1,12 @@
+import type { ReadTimeResults } from 'reading-time';
 import { markdownToHtml } from 'satteri';
 import sharp from 'sharp';
+
 import { figureCaptionsPlugin } from '../src/plugins/figure-captions';
 import {
   clearImageProbeCache,
-  lazyImagesPlugin,
   type ImageProbe,
+  lazyImagesPlugin,
 } from '../src/plugins/lazy-images';
 import { readingTimePlugin } from '../src/plugins/reading-time';
 import { assert, test } from './harness';
@@ -47,7 +49,7 @@ test('figure-captions: paragraph mixing text and image is left alone', () => {
 
 const astroData = () => ({
   astro: {
-    frontmatter: {} as Record<string, any>,
+    frontmatter: {} as { readingTime?: ReadTimeResults },
     headings: [],
     localImagePaths: new Set<string>(),
     remoteImagePaths: new Set<string>(),
@@ -131,7 +133,7 @@ const countMetadataCalls = () => {
   proto.metadata = function (this: unknown, ...args: never[]) {
     calls++;
     return original.apply(this, args);
-  } as typeof original;
+  };
   return {
     get calls() {
       return calls;

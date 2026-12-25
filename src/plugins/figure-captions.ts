@@ -40,7 +40,7 @@ export const figureCaptionsPlugin = defineHastPlugin({
   element: {
     filter: ['p'],
     visit(node, ctx) {
-      const children = (node as unknown as HastElement).children as HastNode[];
+      const children = (node as unknown as HastElement).children;
       const substantive = children.filter((c) => !isSkippableBetweenImages(c));
       if (substantive.length === 0) return;
       if (!substantive.every((c) => c.type === 'element' && (c as HastElement).tagName === 'img'))
@@ -53,7 +53,7 @@ export const figureCaptionsPlugin = defineHastPlugin({
       ctx.replaceNode(node, figures[0] as never);
       let after = node;
       for (let i = 1; i < figures.length; i++) {
-        ctx.insertAfter(after as never, figures[i] as never);
+        ctx.insertAfter(after, figures[i] as never);
         after = figures[i] as never;
       }
     },
@@ -61,7 +61,7 @@ export const figureCaptionsPlugin = defineHastPlugin({
 });
 
 function buildFigure(img: HastElement): HastElement {
-  const alt = String(img.properties?.alt ?? '').trim();
+  const alt = typeof img.properties?.alt === 'string' ? img.properties.alt.trim() : '';
 
   const imgProps = sanitizeEncodableProps(img.properties ?? {});
 

@@ -1,8 +1,8 @@
-import { defineHastPlugin } from 'satteri';
-
-import sharp from 'sharp';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+
+import { defineHastPlugin } from 'satteri';
+import sharp from 'sharp';
 
 export type ImageDimensions = { width?: number; height?: number };
 export type ImageProbe = (src: string) => Promise<ImageDimensions | undefined>;

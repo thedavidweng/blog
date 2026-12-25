@@ -1,9 +1,9 @@
 import getReadingTime from 'reading-time';
-import { defineMdastPlugin } from 'satteri';
+import { defineMdastPlugin, type MdastNode, type MdastVisitorContext } from 'satteri';
 
 export const readingTimePlugin = () => {
   let done = false;
-  const compute = (node: any, ctx: any) => {
+  const compute = (node: Readonly<MdastNode>, ctx: MdastVisitorContext) => {
     if (done) return;
     done = true;
     let root = ctx.parent(node);

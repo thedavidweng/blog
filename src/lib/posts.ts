@@ -1,5 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
-import { isLocale, locales, type Locale } from './locale';
+
+import { isLocale, type Locale, locales } from './locale';
 
 export type PostEntry = CollectionEntry<'posts'>;
 

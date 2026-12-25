@@ -1,7 +1,7 @@
 import {
+  acceptsMarkdown,
   extractMainContent,
   htmlToMarkdown,
-  acceptsMarkdown,
   isHtmlResponse,
 } from '../src/lib/markdown-response';
 import { assert, test } from './harness';

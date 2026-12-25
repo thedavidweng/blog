@@ -1,5 +1,6 @@
-import { cloudflare } from '@cloudflare/vite-plugin';
 import { fileURLToPath } from 'node:url';
+
+import { cloudflare } from '@cloudflare/vite-plugin';
 import { defineConfig } from 'vite';
 
 // turndown's browser field swaps in a DOM build and stubs @mixmark-io/domino.

@@ -1,4 +1,4 @@
-import { description, role, about, nav, tags } from './config/i18n';
+import { about, description, nav, role, tags } from './config/i18n';
 import { social } from './config/social';
 
 export const siteConfig = {

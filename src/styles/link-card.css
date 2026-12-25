@@ -6,7 +6,10 @@ a.rlc-container {
   overflow: hidden;
   text-decoration: none;
   color: var(--text);
-  transition: box-shadow 0.2s var(--ease-out-quart), transform 0.2s var(--ease-out-quart), border-color 0.2s var(--ease-out-quart);
+  transition:
+    box-shadow 0.2s var(--ease-out-quart),
+    transform 0.2s var(--ease-out-quart),
+    border-color 0.2s var(--ease-out-quart);
   background: var(--bg);
 }
 

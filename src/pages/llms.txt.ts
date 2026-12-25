@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
-import { absoluteUrl, siteConfig } from '../site.config';
-import { getPostLocale, getPostSlug } from '../lib/posts';
+
 import { getPublishedPosts } from '../lib/content';
 import { postUrl } from '../lib/locale';
+import { getPostLocale, getPostSlug } from '../lib/posts';
+import { absoluteUrl, siteConfig } from '../site.config';
 
 const profileLinks = siteConfig.social
   .filter(({ icon }) => icon !== 'home')

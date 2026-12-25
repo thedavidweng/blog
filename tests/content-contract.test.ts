@@ -1,9 +1,11 @@
-import { readdir, readFile, access } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 import { parse as parseYaml } from 'yaml';
+
+import { type PostFrontmatter, postSchema } from '../src/schemas/post';
 import { siteConfig } from '../src/site.config';
-import { postSchema, type PostFrontmatter } from '../src/schemas/post';
 import { assert } from './harness';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -51,7 +53,7 @@ function parseFrontmatter(file: string, body: string): ResolvedFrontmatter {
   try {
     raw = parseYaml(frontmatterBlock) as Record<string, unknown>;
   } catch (err) {
-    throw new Error(`${file}: failed to parse frontmatter YAML: ${err}`, { cause: err });
+    throw new Error(`${file}: failed to parse frontmatter YAML`, { cause: err });
   }
 
   const result = postSchema.safeParse(raw);

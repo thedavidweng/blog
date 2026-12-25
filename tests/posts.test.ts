@@ -5,9 +5,9 @@ import {
   indexPostsByTag,
   pairPostsBySlug,
   parsePostId,
+  type PostEntry,
   publishedPosts,
   translatedPairs,
-  type PostEntry,
 } from '../src/lib/posts';
 import { assert, test } from './harness';
 
@@ -133,7 +133,10 @@ test('collectTags: unique sorted tags across posts', () => {
     post('en/a.md', { tags: ['Tools', 'Finance'] }),
     post('en/b.md', { tags: ['Animation', 'Tools'] }),
   ]);
-  assert(JSON.stringify(tags) === JSON.stringify(['Animation', 'Finance', 'Tools']), `got ${tags}`);
+  assert(
+    JSON.stringify(tags) === JSON.stringify(['Animation', 'Finance', 'Tools']),
+    `got ${tags.join(', ')}`,
+  );
 });
 
 test('indexPostsByTag: maps each tag to every post carrying it', () => {

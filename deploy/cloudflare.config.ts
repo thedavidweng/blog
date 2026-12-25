@@ -8,7 +8,11 @@ export default defineConfig({
     workersDev: true,
     entrypoint: '../src/worker.ts',
     domains: ['blog.blahaj.uk', 'blog.davidweng.eu.org'],
-    assets: { runWorkerFirst: true, htmlHandling: 'auto-trailing-slash', notFoundHandling: '404-page' },
+    assets: {
+      runWorkerFirst: true,
+      htmlHandling: 'auto-trailing-slash',
+      notFoundHandling: '404-page',
+    },
     env: { ASSETS: bindings.assets() },
   },
 });

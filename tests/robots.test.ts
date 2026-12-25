@@ -1,3 +1,5 @@
+import type { APIContext } from 'astro';
+
 import { botPolicy, GET, renderRobotsTxt } from '../src/pages/robots.txt.ts';
 import { assert, test } from './harness';
 
@@ -33,7 +35,7 @@ test('robots.txt: each agent appears exactly once and the sitemap is linked', ()
 });
 
 test('robots.txt: the route serves the rendered policy as plain text', async () => {
-  const response = await GET({} as any);
+  const response = await GET({} as APIContext);
   assert(
     response.headers.get('Content-Type') === 'text/plain; charset=utf-8',
     'must serve plain text',

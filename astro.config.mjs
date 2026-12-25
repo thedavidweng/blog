@@ -1,14 +1,13 @@
+import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
-import { satteri } from '@astrojs/markdown-satteri';
-import { defineConfig } from 'astro/config';
-
 import tailwindcss from '@tailwindcss/vite';
+import expressiveCode from 'astro-expressive-code';
+import { defineConfig } from 'astro/config';
 
 import { figureCaptionsPlugin } from './src/plugins/figure-captions.ts';
 import { lazyImagesPlugin } from './src/plugins/lazy-images.ts';
 import { readingTimePlugin } from './src/plugins/reading-time.ts';
-import expressiveCode from 'astro-expressive-code';
 
 const site = process.env.PUBLIC_SITE_URL || 'http://localhost:4321';
 

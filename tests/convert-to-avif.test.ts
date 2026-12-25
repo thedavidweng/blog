@@ -1,9 +1,11 @@
+import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+
 import sharp from 'sharp';
+
 import {
   convertBatch,
   discoverInputFiles,
@@ -29,7 +31,7 @@ test('image conversion keeps or removes originals as requested', async () => {
       slug,
       '--keep',
     ]);
-    assert(kept.status === 0, `conversion with --keep failed: ${kept.stderr}`);
+    assert(kept.status === 0, `conversion with --keep failed: ${kept.stderr.toString()}`);
     assert(existsSync(input), 'original must remain with --keep');
     const output = join(outputDir, `${slug}-sample-image.avif`);
     assert(
@@ -38,7 +40,7 @@ test('image conversion keeps or removes originals as requested', async () => {
     );
 
     const removed = spawnSync(process.execPath, ['scripts/convert-to-avif.mjs', input, slug]);
-    assert(removed.status === 0, `conversion without --keep failed: ${removed.stderr}`);
+    assert(removed.status === 0, `conversion without --keep failed: ${removed.stderr.toString()}`);
     assert(!existsSync(input), 'original must be removed after conversion');
 
     const invalid = join(inputDir, 'invalid.png');
@@ -128,13 +130,14 @@ test('convertBatch handles mixed inputs with bounded concurrency', async () => {
 
     assert(batch.successCount === 2, 'batch must count successful conversions');
     assert(batch.failCount === 1, 'batch must count failed conversions');
+    const results = batch.results as Array<{ inputPath: string; success: boolean }>;
     assert(batch.results.length === 3, 'batch must return every input result');
-    assert(batch.results[0].inputPath === validA, 'first result must preserve input order');
-    assert(batch.results[1].inputPath === invalid, 'second result must preserve input order');
-    assert(batch.results[2].inputPath === validB, 'third result must preserve input order');
-    assert(batch.results[0].success === true, 'first input must convert');
-    assert(batch.results[1].success === false, 'invalid input must fail');
-    assert(batch.results[2].success === true, 'third input must convert');
+    assert(results[0].inputPath === validA, 'first result must preserve input order');
+    assert(results[1].inputPath === invalid, 'second result must preserve input order');
+    assert(results[2].inputPath === validB, 'third result must preserve input order');
+    assert(results[0].success === true, 'first input must convert');
+    assert(results[1].success === false, 'invalid input must fail');
+    assert(results[2].success === true, 'third input must convert');
     assert(
       existsSync(join(outputDir, 'unit-slug-first-image.avif')),
       'first AVIF output must exist',

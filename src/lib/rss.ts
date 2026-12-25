@@ -1,9 +1,10 @@
 import rss from '@astrojs/rss';
-import { getPublishedPosts } from './content';
-import { getPostSlug } from './posts';
+
 import { tagLabel } from '../config/i18n';
 import { absoluteUrl, siteConfig } from '../site.config';
-import { defaultLocale, localizedPath, ogImagePath, postUrl, type Locale } from './locale';
+import { getPublishedPosts } from './content';
+import { defaultLocale, type Locale, localizedPath, ogImagePath, postUrl } from './locale';
+import { getPostSlug } from './posts';
 
 async function feedItems(locale: Locale) {
   const posts = await getPublishedPosts(locale);

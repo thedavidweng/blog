@@ -105,7 +105,7 @@
   padding: 0 12px;
 }
 
-.nav-link[aria-current="page"] {
+.nav-link[aria-current='page'] {
   background: var(--panel-strong);
   color: var(--text);
 }
@@ -193,8 +193,20 @@
     overflow-x: auto;
     padding-bottom: 4px;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 12px,
+      #000 calc(100% - 12px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 12px,
+      #000 calc(100% - 12px),
+      transparent 100%
+    );
   }
 
   .sidebar-actions::-webkit-scrollbar {

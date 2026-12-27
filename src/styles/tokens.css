@@ -127,7 +127,7 @@ a.rlc-container:focus-visible {
   }
 
   .post-card:hover,
-  .tag-pill:hover {
+  a.tag-pill:hover {
     transform: none !important;
   }
 

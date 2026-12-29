@@ -98,7 +98,7 @@ h1 {
     transform 0.2s var(--ease-out-quart);
 }
 
-.tag-pill:hover {
+a.tag-pill:hover {
   background: var(--border);
   color: var(--text);
   transform: translateY(-1px);

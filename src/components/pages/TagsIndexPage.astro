@@ -19,7 +19,6 @@ const alternatePath = localizedPath(alternateLocale(locale), '/tags/');
   <section class="content-wrap">
     <header class="hero">
       <h1>{copy.tagsTitle}</h1>
-      <p class="hero-copy">{copy.tagsHero}</p>
     </header>
     <div class="tag-grid">
       {tags.map((tag) => <a class="tag-pill" href={tagUrl(locale, tag)}>{tagLabel(locale, tag)}</a>)}

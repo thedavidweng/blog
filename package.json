@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "bun --bun astro build",
     "preview": "astro preview",
-    "check": "bun --bun astro check && bun run test",
+    "check": "bunx astro sync && bunx tsc --noEmit --runExternalCode && bun run test",
     "check:images": "bun scripts/check-image-formats.js",
     "test:dist": "bun tests/dist-contract.test.ts",
     "convert-images": "bun scripts/convert-to-avif.mjs",
@@ -39,12 +39,12 @@
     "turndown": "^7.2.5"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
+    "@astrojs/ts-content-mapper": "0.2.1",
     "@tailwindcss/typography": "^0.5.20",
     "@types/bun": "1.5.0",
     "@types/turndown": "^5.0.6",
     "knip": "^6.57.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "yaml": "2.9.1",
     "zod": "^4.6.7"
   },

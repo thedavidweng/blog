@@ -12,7 +12,7 @@ postinstall = "hk install --mise"
 run = """
 bun run lint
 bun --bun knip --no-progress
-bunx tsc --noEmit --runExternalCode
+bunx astro sync && bunx tsc --noEmit --runExternalCode
 bun run check:images
 """
 

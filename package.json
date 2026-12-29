@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "bun --bun astro build",
     "preview": "astro preview",
-    "check": "bunx tsc --noEmit --runExternalCode && bun run test",
+    "check": "bunx astro sync && bunx tsc --noEmit --runExternalCode && bun run test",
     "check:images": "bun scripts/check-image-formats.js",
     "test:dist": "bun tests/dist-contract.test.ts",
     "convert-images": "bun scripts/convert-to-avif.mjs",

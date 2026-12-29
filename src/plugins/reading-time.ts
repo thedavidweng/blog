@@ -1,3 +1,11 @@
+// `@astrojs/markdown-satteri` augments the `satteri` copy it depends on, which is
+// not the copy this file imports, so register the same `astro` data key here.
+declare module 'satteri' {
+  interface DataMap {
+    astro: { frontmatter: Record<string, unknown> };
+  }
+}
+
 import getReadingTime from 'reading-time';
 import { defineMdastPlugin, type MdastNode, type MdastVisitorContext } from 'satteri';
 

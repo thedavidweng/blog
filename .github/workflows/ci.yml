@@ -32,7 +32,7 @@ jobs:
           - task: knip
             run: bun --bun knip --no-progress
           - task: typecheck
-            run: bun --bun astro check
+            run: bunx tsc --noEmit --runExternalCode
           - task: build
             run: |
               bun run build

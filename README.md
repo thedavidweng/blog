@@ -44,9 +44,9 @@ To upgrade all dependencies to their absolute latest versions, simply run:
 bun update --latest
 ```
 
-Keep TypeScript on 6.x. `astro check` rejects TypeScript 7, and `tsc` 7 cannot
-type-check `.astro` files until `@astrojs/ts-content-mapper` supports 7.1+. After
-`bun update --latest`, revert `typescript` to the newest 6.x release and reinstall.
+Type checking runs `tsc --noEmit --runExternalCode` with TypeScript 7.
+`@astrojs/ts-content-mapper` lets `tsc` type-check `.astro` files, because
+`astro check` does not support TypeScript 7.
 
 ### Environment Variables
 
